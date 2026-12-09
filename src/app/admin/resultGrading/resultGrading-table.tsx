@@ -1,6 +1,6 @@
-import { ResultGradingStatus } from "@/shares/constants/status.enum";
 import { ResultGrading } from "@/shares/types/object";
 import { EditOutlined } from '@ant-design/icons';
+import { getResultGradingRoleBadge, getResultGradingStatusBadge } from "@/shares/utils/mappingLabel";
 import { Button, Space, Table, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from 'antd/es/table';
 
@@ -35,7 +35,10 @@ export default function ResultGradingTable({ data, loading, onReassign, paginati
             title: 'Vai trò',
             dataIndex: 'role',
             key: 'role',
-            render: (val) => <Tag color="blue">{val}</Tag>
+            render: (val) => {
+                const badge = getResultGradingRoleBadge(val);
+                return <Tag color={badge.color}>{badge.label}</Tag>;
+            }
         },
         {
             title: 'Điểm',
@@ -48,12 +51,8 @@ export default function ResultGradingTable({ data, loading, onReassign, paginati
             dataIndex: 'status',
             key: 'status',
             render: (val) => {
-                let color = "default";
-                if (val === ResultGradingStatus.ASSIGNED) color = "warning";
-                else if (val === ResultGradingStatus.GRADING) color = "processing";
-                else if (val === ResultGradingStatus.COMPLETED) color = "success";
-                
-                return <Tag color={color}>{val}</Tag>;
+                const badge = getResultGradingStatusBadge(val);
+                return <Tag color={badge.color}>{badge.label}</Tag>;
             }
         },
         {

@@ -27,7 +27,7 @@ export default function ExamSessionTable({ data, loading, pagination }: any) {
             title: "Bộ đề",
             dataIndex: "examSetName", 
             key: "examSetName",
-            render: (name, record) => name || record.examSetId.slice(0, 8) 
+            render: (name, record) => name || record.examSet?.name || record.examSetId.slice(0, 8)
         },
         {
             title: "Phòng",

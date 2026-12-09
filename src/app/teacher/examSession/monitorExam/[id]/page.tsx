@@ -76,7 +76,9 @@ export default function ProctorDashboardPage() {
     const isPaused = sessionStatus === ExamSessionStatus.PAUSE;
 
     // 3. Xử lý Realtime SSE
-    const { latestEvent, isConnected } = useExamSSE(examSessionId);
+    const { latestEvent, isConnected } = useExamSSE(
+        currentSession?.status === ExamSessionStatus.FINISHED ? undefined : examSessionId
+    );
     const queryClient = useQueryClient();
 
     useEffect(() => {
@@ -175,8 +177,15 @@ export default function ProctorDashboardPage() {
         if (!examSessionId) return;
         try {
             message.loading({ content: 'Đang tải bảng điểm...', key: 'exportScores' });
-            const res = await ResultService.search({ examSessionId: examSessionId as string, page: 1, limit: 10000 });
-            const data = res.data?.data || [];
+            const data = [];
+            let page = 1;
+            let totalPages = 1;
+            do {
+                const res = await ResultService.search({ examSessionId: examSessionId as string, page, limit: 100 });
+                data.push(...(res.data?.data || []));
+                totalPages = res.data?.meta?.totalPages || 1;
+                page++;
+            } while (page <= totalPages);
 
             if (data.length === 0) {
                 message.warning({ content: 'Chưa có dữ liệu điểm', key: 'exportScores' });
