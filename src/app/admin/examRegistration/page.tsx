@@ -107,6 +107,7 @@ function RegistrationContent() {
             <Button
               type="primary"
               icon={<FileExcelOutlined />}
+              aria-label="Đăng ký từ Excel"
               disabled={!hydrated}
               onClick={() => setOpenBulk(true)}
             >
