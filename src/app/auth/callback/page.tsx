@@ -4,56 +4,40 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { Spin } from "antd";
 import Cookies from "js-cookie";
 import { jwtDecode } from "jwt-decode";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { authService } from "@/services/auth.service";
 import { Suspense, useEffect } from "react";
 
 function AuthCallbackHandler() {
     const router = useRouter();
-    const searchParams = useSearchParams();
     const setAuth = useAuthStore((s) => s.setAuth);
 
     useEffect(() => {
-        const token = searchParams.get("token");
-        const isPasswordSetParam = searchParams.get("needPasswordSet");
-
-        const needPasswordSet = isPasswordSetParam === "true";
-
-        if (token) {
+        let active = true;
+        void (async () => {
             try {
-                const decoded = jwtDecode(token) as UserJwtDecode;
-                const expires = new Date(decoded.exp * 1000);
-
+                const response = await authService.refreshToken();
+                const token = response.data?.data?.accessToken;
+                if (typeof token !== "string") throw new Error("No access token");
+                if (!active) return;
+                const decoded = jwtDecode(token) as UserJwtDecode & { needSetPassword?: boolean };
                 Cookies.set("accessToken", token, {
-                    expires,
-                    path: "/",
-                    sameSite: "strict"
+                    expires: new Date(decoded.exp * 1000), path: "/", sameSite: "strict"
                 });
-
-                setAuth({
-                    accountId: decoded.sub,
-                    roleName: decoded.roleName,
-                }, token);
-
-                // XỬ LÝ ĐIỀU HƯỚNG
-                // Nếu backend báo "needPasswordSet: true" (chưa có mật khẩu)
-                if (needPasswordSet) {
+                setAuth({ accountId: decoded.sub, roleName: decoded.roleName }, token);
+                if (decoded.needSetPassword === true) {
                     sessionStorage.setItem("first_login_setup", "true");
-                    router.push("/auth/updatePassword");
+                    router.replace("/auth/updatePassword");
                 } else {
                     sessionStorage.removeItem("first_login_setup");
-                    // Điều hướng theo role
-                    const targetPage = decoded.roleName === "STUDENT" ? "/student" : "/teacher/dashboard";
-                    router.push(targetPage);
+                    router.replace(decoded.roleName === "STUDENT" ? "/student" : "/teacher/dashboard");
                 }
-
-            } catch (error) {
-                console.error("Lỗi xác thực:", error);
-                router.push("/auth/login");
+            } catch {
+                if (active) router.replace("/auth/login");
             }
-        } else {
-            router.push("/auth/login");
-        }
-    }, [searchParams, setAuth, router]);
+        })();
+        return () => { active = false; };
+    }, [setAuth, router]);
 
     return (
         <div className="flex flex-col items-center">
