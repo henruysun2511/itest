@@ -80,6 +80,13 @@ export default function ProctorDashboardPage() {
     const queryClient = useQueryClient();
 
     useEffect(() => {
+        if (!isConnected) return;
+        void queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
+        void queryClient.invalidateQueries({ queryKey: FRAUD_DETAIL_KEY });
+        void queryClient.invalidateQueries({ queryKey: EXAM_SESSION_QUERY_KEY });
+    }, [isConnected, queryClient]);
+
+    useEffect(() => {
         if (currentSession?.status === ExamSessionStatus.FINISHED) {
             message.info("Ca thi đã kết thúc!");
         }
