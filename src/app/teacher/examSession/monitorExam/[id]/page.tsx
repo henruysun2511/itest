@@ -100,6 +100,9 @@ export default function ProctorDashboardPage() {
                 message.info(`${latestEvent.data?.studentCode || "Kí danh mới"} vừa tham gia phòng/vào ca thi.`);
                 queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
                 break;
+            case 'TEACHER_COLLECTED':
+                queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
+                break;
             case 'STUDENT_SUBMITTED':
                 message.success(`${latestEvent.data?.studentCode || "Một học sinh"} đã nộp bài.`);
                 queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
