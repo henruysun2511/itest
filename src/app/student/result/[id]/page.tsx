@@ -44,6 +44,14 @@ export default function StudentExamResultDetailPage() {
         );
     }
 
+    if (!isError && resultData && resultData.status !== "PUBLISHED") {
+        return (
+            <AntResult status="info" title="Kết quả chưa công bố"
+                subTitle="Điểm sẽ được hiển thị sau khi kết quả được công bố."
+                extra={<Button onClick={() => router.back()}>Quay lại</Button>} />
+        );
+    }
+
     // Trạng thái lỗi hoặc không tìm thấy dữ liệu
     if (isError || !resultData || !scoreDetail) {
         return (
