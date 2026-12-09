@@ -97,6 +97,9 @@ export default function ProctorDashboardPage() {
                 message.success(`${latestEvent.data?.studentCode || "Một học sinh"} đã nộp bài.`);
                 queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
                 break;
+            case 'FACE_VERIFICATION_UNAVAILABLE':
+                message.warning('Tạm thời không thể xác thực khuôn mặt của một thí sinh. Bài thi vẫn tiếp tục; vui lòng kiểm tra giám sát.');
+                break;
             case 'STUDENT_VIOLATION':
                 message.error(`Giám sát vi phạm: ${latestEvent.data?.studentCode} (${latestEvent.data?.violationType})`);
                 queryClient.invalidateQueries({ queryKey: FRAUD_DETAIL_KEY });
