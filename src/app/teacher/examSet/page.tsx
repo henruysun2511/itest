@@ -159,6 +159,7 @@ export default function ExamSetListPage() {
                                         actions={[
                                             <Button
                                                 key="add"
+                                                aria-label={`Thêm ${item.content}`}
                                                 type="primary"
                                                 size="small"
                                                 onClick={() => handleAddQuestion(item)}
