@@ -28,8 +28,8 @@ export function ExamResultTab() {
             dataIndex: "scoreDetail",
             key: "totalScore",
             align: "center" as const,
-            render: (scoreDetail?: any) => {
-                if (!scoreDetail || scoreDetail.totalScore === undefined) {
+            render: (scoreDetail: any, record: any) => {
+                if (record.status !== "PUBLISHED" || !scoreDetail || scoreDetail.totalScore === undefined) {
                     return <span className="text-slate-400">-</span>;
                 }
                 const score = scoreDetail.totalScore;
@@ -62,6 +62,8 @@ export function ExamResultTab() {
                         type="primary"
                         shape="circle"
                         icon={<EyeOutlined />}
+                        aria-label="Xem chi tiết kết quả"
+                        disabled={record.status !== "PUBLISHED"}
                         onClick={() => router.push(`/student/result/${record.resultId}`)}
                         className="bg-blue-50 text-blue-600 border-none hover:bg-blue-600 hover:text-white"
                     />
