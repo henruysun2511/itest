@@ -6,10 +6,10 @@ export function useExamTimer(examSessionId: string, duration?: number, consumedT
         const saved = localStorage.getItem(`exam_endtime_${examSessionId}`);
         return saved ? parseInt(saved, 10) : Date.now();
     });
-    const [frozenRemainingMs, setFrozenRemainingMs] = useState<number | null>(null);
+    const frozenRemainingSeconds = paused && duration ? Math.max(0, Math.ceil(duration * 60 - consumedTime)) : null;
 
     useEffect(() => {
-        if (!duration) return;
+        if (!duration || paused) return;
 
         const storageKey = `exam_endtime_${examSessionId}`;
         const saved = localStorage.getItem(storageKey);
@@ -42,15 +42,7 @@ export function useExamTimer(examSessionId: string, duration?: number, consumedT
             localStorage.setItem(storageKey, calculatedEndTime.toString());
             setEndTime(calculatedEndTime);
         }
-    }, [examSessionId, duration, consumedTime, lastResumedAt]);
+    }, [examSessionId, duration, consumedTime, lastResumedAt, paused]);
 
-    useEffect(() => {
-        if (paused) {
-            setFrozenRemainingMs(Math.max(0, endTime - Date.now()));
-            return;
-        }
-        setFrozenRemainingMs(null);
-    }, [paused, endTime]);
-
-    return { endTime, frozenRemainingSeconds: frozenRemainingMs === null ? null : Math.ceil(frozenRemainingMs / 1000) };
+    return { endTime, frozenRemainingSeconds };
 }
