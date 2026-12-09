@@ -35,9 +35,10 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
     const storeExamData = useExamStore((state) => state.examData);
 
     // Xử lý realtime
-    const { latestEvent, isConnected } = useExamSSE(examSessionId);
     const queryClient = useQueryClient();
     const { data: myAttemptRes, isFetching: isMyAttemptFetching } = useMyExamAttempt(examSessionId);
+    const streamStudentId = myAttemptRes?.data?.studentId;
+    const { latestEvent, isConnected } = useExamSSE(streamStudentId ? examSessionId : undefined, streamStudentId);
     console.log(">>> [Debug] myAttemptRes:", myAttemptRes);
 
     // Redirect if disconnected
@@ -453,7 +454,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
             default:
                 break;
         }
-    }, [latestEvent, myStudentId, queryClient, handleSubmit]);
+    }, [latestEvent, myStudentId, currentAttemptId, queryClient, handleSubmit]);
 
 
 
