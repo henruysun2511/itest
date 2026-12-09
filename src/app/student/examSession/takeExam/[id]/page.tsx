@@ -357,6 +357,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
                 if (isMyEvent()) {
                     message.warning("Bài thi của bạn đang bị tạm dừng!");
                     queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
+                    queryClient.invalidateQueries({ queryKey: EXAM_SESSION_QUERY_KEY });
                 }
                 break;
 
@@ -364,6 +365,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
                 if (isMyEvent()) {
                     message.success("Bài thi của bạn đã được tiếp tục!");
                     queryClient.invalidateQueries({ queryKey: EXAM_ATTEMPT_KEY });
+                    queryClient.invalidateQueries({ queryKey: EXAM_SESSION_QUERY_KEY });
                 }
                 break;
 
