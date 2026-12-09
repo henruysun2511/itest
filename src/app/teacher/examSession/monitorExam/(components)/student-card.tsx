@@ -53,6 +53,7 @@ export default function StudentCard({ student, isWarning, actions, onHandleViola
     return (
         <Col xs={24} sm={12} md={8} lg={6}>
             <Card
+                data-testid={`exam-attempt-${student.examAttemptId}`}
                 hoverable
                 className={`rounded-xl border-2 transition-all duration-300 ${isWarning ? 'border-red-500 bg-red-50' : 'border-transparent'
                     }`}

@@ -5,6 +5,7 @@ import { ExamRegistrationParam } from "@/shares/types/param";
 import { ArrowLeftOutlined, FileExcelOutlined, LockOutlined, UnlockOutlined, UserAddOutlined } from "@ant-design/icons";
 import { Button, Card, message, Space, Spin, Switch, Typography } from "antd";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Suspense, useMemo, useState } from "react";
 import { RegistrationBulkModal } from "./examRegistration-bulk-modal";
 import { RegistrationFilter } from "./examRegistration-filter";
@@ -24,6 +25,7 @@ function RegistrationContent() {
 
   const [openBulk, setOpenBulk] = useState(false);
   const [openSingle, setOpenSingle] = useState(false);
+  const hydrated = useHydrated();
   const [params, setParams] = useState<ExamRegistrationParam>({
     page: 1,
     limit: 10
@@ -97,6 +99,7 @@ function RegistrationContent() {
 
             <Button
               icon={<UserAddOutlined />}
+              disabled={!hydrated}
               onClick={() => setOpenSingle(true)}
             >
               Thêm học sinh
@@ -104,6 +107,7 @@ function RegistrationContent() {
             <Button
               type="primary"
               icon={<FileExcelOutlined />}
+              disabled={!hydrated}
               onClick={() => setOpenBulk(true)}
             >
               Đăng ký từ Excel

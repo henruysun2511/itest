@@ -68,7 +68,7 @@ export default function ExamSetTable({
             cancelText="Hủy"
             onConfirm={() => handleDelete(record.examSetId)}
           >
-            <Button type="primary" danger icon={<DeleteOutlined />}>
+            <Button type="primary" danger icon={<DeleteOutlined />} aria-label="Xóa">
               Xóa
             </Button>
           </Popconfirm>

@@ -58,9 +58,10 @@ export default function StudentProfilePage() {
     const handleChangePassword = (values: any) => {
         changePassword(values, {
             onSuccess: () => {
+                message.success('Đổi mật khẩu thành công');
                 Modal.confirm({
-                    title: 'Đổi mật khẩu thành công!',
-                    content: 'Bạn có muốn đăng xuất khỏi tất cả các thiết bị khác để bảo mật tài khoản không?',
+                    title: 'Bạn có muốn đăng xuất khỏi tất cả thiết bị khác không?',
+                    content: 'Để bảo mật tài khoản, bạn có thể kết thúc các phiên đăng nhập khác.',
                     okText: 'Đăng xuất tất cả',
                     cancelText: 'Bỏ qua',
                     okButtonProps: { danger: true, loading: isLoggingOut },

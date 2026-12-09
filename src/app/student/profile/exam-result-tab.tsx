@@ -17,9 +17,11 @@ export function ExamResultTab() {
         },
         {
             title: "Ngày thi",
-            dataIndex: "createdAt",
-            key: "createdAt",
-            render: (date: string) => new Date(date).toLocaleDateString('vi-VN')
+            dataIndex: "date",
+            key: "date",
+            render: (date?: string) => date && !Number.isNaN(Date.parse(date))
+                ? new Date(date).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+                : "-"
         },
         {
             title: "Điểm số",
@@ -27,10 +29,10 @@ export function ExamResultTab() {
             key: "totalScore",
             align: "center" as const,
             render: (scoreDetail?: any) => {
-                if (!scoreDetail || scoreDetail.maxScore === undefined) {
+                if (!scoreDetail || scoreDetail.totalScore === undefined) {
                     return <span className="text-slate-400">-</span>;
                 }
-                const score = scoreDetail.maxScore;
+                const score = scoreDetail.totalScore;
                 const scoreClass = score < 5 ? 'text-red-500' : 'text-green-600';
 
                 return (

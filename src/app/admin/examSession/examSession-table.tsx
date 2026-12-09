@@ -4,11 +4,13 @@ import { TeamOutlined, UserAddOutlined } from "@ant-design/icons";
 import { Button, Space, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
+import { useHydrated } from "@/hooks/useHydrated";
 import { useRouter } from "next/navigation";
 
 export default function ExamSessionTable({ data, loading, pagination }: any) {
     const { mutate: changeStatus } = useExamSessionChangeStatus();
     const router = useRouter();
+    const hydrated = useHydrated();
 
     // const handleStatusUpdate = (id: string, newStatus: ChangeExamSessionStatusBody) => {
     //     changeStatus({ id, data: { status: newStatus } });
@@ -77,6 +79,8 @@ export default function ExamSessionTable({ data, loading, pagination }: any) {
                         type="primary" 
                         size="small"
                         icon={<UserAddOutlined />}
+                        aria-label="Đăng ký sinh viên"
+                        disabled={!hydrated}
                         onClick={() => router.push(`/admin/examRegistration?examSessionId=${record.examSessionId}&code=${record.examSessionCode}&room=${record.room}`)}
                     >
                         Đăng ký sinh viên
@@ -84,6 +88,8 @@ export default function ExamSessionTable({ data, loading, pagination }: any) {
                     <Button 
                         size="small" 
                         icon={<TeamOutlined />}
+                        aria-label="Phân công coi thi"
+                        disabled={!hydrated}
                         onClick={() => router.push(`/admin/examSessionTeacher?examSessionId=${record.examSessionId}&code=${record.examSessionCode}&room=${record.room}`)}
                     >
                         Phân công coi thi

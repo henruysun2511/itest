@@ -2,6 +2,7 @@
 import { useExamSessionList } from "@/queries/useExamSessionQuery";
 import { ExamSessionSortBy, SortOrder } from "@/shares/constants/sort.enum";
 import { ExamSessionParam } from "@/shares/types/param";
+import { useHydrated } from "@/hooks/useHydrated";
 import { FileExcelOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import { useState } from "react";
@@ -14,6 +15,7 @@ import ExamSessionTable from "./examSession-table";
 export default function ExamSessionPage() {
     const [openModal, setOpenModal] = useState(false);
     const [openBulk, setOpenBulk] = useState(false);
+    const hydrated = useHydrated();
     const [params, setParams] = useState<ExamSessionParam>({
         page: 1,
         limit: 10,
@@ -40,6 +42,7 @@ export default function ExamSessionPage() {
                     <Button
                         type="primary"
                         icon={<FileExcelOutlined />}
+                        disabled={!hydrated}
                         onClick={() => setOpenBulk(true)}
                         className="bg-primary"
                     >
@@ -49,6 +52,8 @@ export default function ExamSessionPage() {
                         type="primary"
                         icon={<PlusOutlined />}
                         className="bg-primary"
+                        aria-label="Tạo ca thi mới"
+                        disabled={!hydrated}
                         onClick={() => setOpenModal(true)}
                     >
                         Tạo ca thi mới

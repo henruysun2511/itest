@@ -21,7 +21,7 @@ import {
     ThunderboltOutlined,
     WarningOutlined
 } from '@ant-design/icons';
-import { Button, Popconfirm, Space, Table, Tag, Tooltip, Typography } from "antd";
+import { Button, Modal, Popconfirm, Space, Table, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -47,6 +47,7 @@ export default function MonitoringTableTab({ examSessionId }: Props) {
         status: undefined,
         fraudLevel: undefined
     });
+    const [selectedAttemptIds, setSelectedAttemptIds] = useState<React.Key[]>([]);
 
     const { data, isLoading } = useExamAttemptList(examSessionId, params);
 
@@ -60,6 +61,7 @@ export default function MonitoringTableTab({ examSessionId }: Props) {
         actionFn(payload, {
             onSuccess: (res: any) => {
                 toast.success(res?.data?.message || `${actionName} thành công`);
+            setSelectedAttemptIds([]);
             },
             onError: (err: any) => handleError(err, toast)
         });
@@ -252,10 +254,54 @@ export default function MonitoringTableTab({ examSessionId }: Props) {
     return (
         <>
             <MonitoringFilter params={params} setParams={setParams} />
+            <div className="mb-3 flex justify-end">
+                <Button
+                    type="primary"
+                    danger
+                    disabled={selectedAttemptIds.length === 0}
+                    onClick={() => {
+                        const selected = (data?.data || []).filter((attempt) =>
+                            selectedAttemptIds.includes(attempt.examAttemptId),
+                        );
+                        if (selected.length === 0) return;
+                        Modal.confirm({
+                            title: "Xác nhận thu bài các thí sinh đã chọn?",
+                            okText: "Xác nhận thu bài",
+                            cancelText: "Hủy",
+                            okButtonProps: { danger: true },
+                            onOk: () => new Promise<void>((resolve, reject) => {
+                                forceSubmit({
+                                    examSessionId,
+                                    data: {
+                                        studentIds: selected.map((attempt) => attempt.studentId),
+                                        studentCodes: selected.map((attempt) => attempt.studentCode),
+                                    },
+                                }, {
+                                    onSuccess: (res: any) => {
+                                        toast.success(res?.data?.message || "Thu bài thành công");
+                                        setSelectedAttemptIds([]);
+                                        resolve();
+                                    },
+                                    onError: (err: any) => {
+                                        handleError(err, toast);
+                                        reject(err);
+                                    },
+                                });
+                            }),
+                        });
+                    }}
+                >
+                    Thu bài
+                </Button>
+            </div>
             <Table
                 dataSource={data?.data || []}
                 columns={columns}
                 rowKey="examAttemptId"
+                rowSelection={{
+                    selectedRowKeys: selectedAttemptIds,
+                    onChange: (keys) => setSelectedAttemptIds(keys),
+                }}
                 loading={isLoading}
                 scroll={{ x: 1000 }}
                 onChange={handleTableChange}

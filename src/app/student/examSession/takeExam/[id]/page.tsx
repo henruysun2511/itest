@@ -271,7 +271,13 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
     const duration = finalExamData?.duration || examSessionRes?.data?.duration;
     const consumedTime = myAttemptRes?.data?.consumedTime || 0;
     const lastResumedAt = myAttemptRes?.data?.lastResumedAt || myAttemptRes?.data?.startTime;
-    const endTime = useExamTimer(examSessionId, duration, consumedTime, lastResumedAt);
+    const { endTime, frozenRemainingSeconds } = useExamTimer(
+        examSessionId,
+        duration,
+        consumedTime,
+        lastResumedAt,
+        isAttemptPaused,
+    );
 
     const processedEventRef = useRef<string | null>(null);
 
@@ -508,12 +514,26 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
                         <div className="sticky top-6 flex flex-col gap-6">
                             <Card className="rounded-3xl border-none shadow-lg bg-[var(--color-navy-deep)] text-white">
                                 <p className="text-[var(--color-accent)] text-xs font-bold text-center uppercase">Thời gian còn lại</p>
-                                <Statistic.Countdown
-                                    value={endTime}
-                                    format="HH:mm:ss"
-                                    valueStyle={{ color: '#fff', fontWeight: '900', fontSize: '42px', textAlign: 'center' }}
-                                    onFinish={() => handleSubmit(true)}
-                                />
+                                {isAttemptPaused && frozenRemainingSeconds !== null ? (
+                                    <Statistic
+                                        value={frozenRemainingSeconds}
+                                        formatter={(value) => {
+                                            const seconds = Number(value);
+                                            const hours = Math.floor(seconds / 3600);
+                                            const minutes = Math.floor((seconds % 3600) / 60);
+                                            const remainder = seconds % 60;
+                                            return [hours, minutes, remainder].map((part) => String(part).padStart(2, '0')).join(':');
+                                        }}
+                                        valueStyle={{ color: '#fff', fontWeight: '900', fontSize: '42px', textAlign: 'center' }}
+                                    />
+                                ) : (
+                                    <Statistic.Countdown
+                                        value={endTime}
+                                        format="HH:mm:ss"
+                                        valueStyle={{ color: '#fff', fontWeight: '900', fontSize: '42px', textAlign: 'center' }}
+                                        onFinish={() => handleSubmit(true)}
+                                    />
+                                )}
                             </Card>
 
                             <Card

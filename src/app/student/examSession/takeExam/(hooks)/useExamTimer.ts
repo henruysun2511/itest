@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
-export function useExamTimer(examSessionId: string, duration?: number, consumedTime: number = 0, lastResumedAt?: string | null) {
+export function useExamTimer(examSessionId: string, duration?: number, consumedTime: number = 0, lastResumedAt?: string | null, paused = false) {
     const [endTime, setEndTime] = useState<number>(() => {
         if (typeof window === 'undefined') return Date.now();
         const saved = localStorage.getItem(`exam_endtime_${examSessionId}`);
         return saved ? parseInt(saved, 10) : Date.now();
     });
+    const [frozenRemainingMs, setFrozenRemainingMs] = useState<number | null>(null);
 
     useEffect(() => {
         if (!duration) return;
@@ -43,5 +44,13 @@ export function useExamTimer(examSessionId: string, duration?: number, consumedT
         }
     }, [examSessionId, duration, consumedTime, lastResumedAt]);
 
-    return endTime;
+    useEffect(() => {
+        if (paused) {
+            setFrozenRemainingMs(Math.max(0, endTime - Date.now()));
+            return;
+        }
+        setFrozenRemainingMs(null);
+    }, [paused, endTime]);
+
+    return { endTime, frozenRemainingSeconds: frozenRemainingMs === null ? null : Math.ceil(frozenRemainingMs / 1000) };
 }

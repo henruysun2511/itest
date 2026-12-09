@@ -11,6 +11,7 @@ import ResultGradingTable from "./resultGrading-table";
 import ResultGradingReassignModal from "./resultGrading-reassign-modal";
 import { PlusOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export default function ResultGradingPage() {
     const [params, setParams] = useState<ResultGradingParam>({
@@ -30,6 +31,7 @@ export default function ResultGradingPage() {
     const meta = res?.meta;
 
     const [createModalOpen, setCreateModalOpen] = useState(false);
+    const hydrated = useHydrated();
 
     const handleSearch = (val: string) => {
         setParams(p => ({ ...p, search: val, page: 1 }));
@@ -51,6 +53,8 @@ export default function ResultGradingPage() {
                     <Button 
                         type="primary" 
                         icon={<PlusOutlined />} 
+                        aria-label="Phân công chấm thi"
+                        disabled={!hydrated}
                         onClick={() => setCreateModalOpen(true)}
                         size="large"
                     >

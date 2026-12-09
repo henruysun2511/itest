@@ -25,7 +25,7 @@ export const getStatusBadge = (status: string) => {
         case ExamAttemptStatus.IN_PROGRESS:
             return { label: 'Đang làm bài', color: 'blue', status: 'processing' };
         case ExamAttemptStatus.COMPLETED:
-            return { label: 'Đã hoàn thành', color: 'green', status: 'success' };
+            return { label: 'Đã nộp', color: 'green', status: 'success' };
         case ExamAttemptStatus.PAUSE:
             return { label: 'Đang tạm dừng', color: 'orange', status: 'warning' };
         case ExamAttemptStatus.DISCONNECTED:

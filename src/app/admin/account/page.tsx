@@ -2,6 +2,7 @@
 import { useAccountList } from "@/queries/useAccountQuery";
 import { BaseSortBy, SortOrder } from "@/shares/constants/sort.enum";
 import { AccountParam } from "@/shares/types/param";
+import { useHydrated } from "@/hooks/useHydrated";
 import { FileExcelOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Space } from "antd";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import AccountTable from "./account-table";
 export default function AccountPage() {
     const [openModal, setOpenModal] = useState(false);
     const [openBulkModal, setOpenBulkModal] = useState(false);
+    const hydrated = useHydrated();
     const [params, setParams] = useState<AccountParam>({
         page: 1,
         limit: 10,
@@ -47,6 +49,7 @@ export default function AccountPage() {
                             size="middle"
                             className="bg-primary"
                             icon={<FileExcelOutlined />}
+                            disabled={!hydrated}
                             onClick={() => setOpenBulkModal(true)}
                         >
                             Thêm hàng loạt từ Excel
@@ -55,6 +58,8 @@ export default function AccountPage() {
                             type="primary"
                             size="middle"
                             icon={<PlusOutlined />}
+                            aria-label="Thêm tài khoản"
+                            disabled={!hydrated}
                             className="bg-primary"
                             onClick={() => setOpenModal(true)}
                         >

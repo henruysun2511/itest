@@ -92,38 +92,24 @@ export default function MonitoringTab({ examSessionId }: Props) {
                 ))}
             </Row>
 
-            {/* Thí sinh cần chú ý */}
             {attempts.some(a => a.warningCount > 0) && (
-                <>
-                    <Title level={5} className="mb-4 text-red-600 flex items-center gap-2">
-                        <WarningOutlined /> Thí sinh cần chú ý
-                    </Title>
-                    <Row gutter={[12, 12]} className="mb-8">
-                        {attempts.filter(a => a.warningCount > 0).map(student => (
-                            <StudentCard
-                                key={student.examAttemptId}
-                                student={student}
-                                isWarning
-                                actions={{ pauseAttempt, forceSubmit, grantRetake, saveAnswers, examSessionId }}
-                                onHandleViolation={(data) => setHandleModal({ open: true, student: data })}
-                            />
-                        ))}
-                    </Row>
-                </>
+                <div className="mb-4 flex items-center gap-2 text-red-600" role="status">
+                    <WarningOutlined />
+                    <span>Thí sinh cần chú ý: {attempts.filter(a => a.warningCount > 0).length}</span>
+                </div>
             )}
 
             {/* Grid tất cả thí sinh */}
             <Title level={5} className="mb-4">Tất cả thí sinh trực tuyến</Title>
             <Row gutter={[12, 12]}>
                 {attempts.map((student) => (
-                    <>
-                        <StudentCard
-                            key={student.examAttemptId}
-                            student={student}
-                            actions={{ pauseAttempt, forceSubmit, grantRetake, saveAnswers, examSessionId }}
-                            onHandleViolation={(data) => setHandleModal({ open: true, student: data })}
-                        />
-                    </>
+                    <StudentCard
+                        key={student.examAttemptId}
+                        student={student}
+                        isWarning={student.warningCount > 0}
+                        actions={{ pauseAttempt, forceSubmit, grantRetake, saveAnswers, examSessionId }}
+                        onHandleViolation={(data) => setHandleModal({ open: true, student: data })}
+                    />
                 ))}
             </Row>
 

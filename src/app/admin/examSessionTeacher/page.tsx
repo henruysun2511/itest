@@ -3,6 +3,7 @@ import { useExamTeacherList } from "@/queries/useExamSessionTeacherQuery";
 import { ArrowLeftOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Card, Space, Spin, Typography } from "antd";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Suspense, useState } from "react";
 import { ExamSessionTeacherCreateModal } from "./examTeacher-create-modal";
 import ExamSessionTeacherTable from "./examTeacher-table";
@@ -19,6 +20,7 @@ function ExamSessionTeacherContent() {
     const room = searchParams.get("room") || "";
 
     const [openAdd, setOpenAdd] = useState(false);
+    const hydrated = useHydrated();
 
     const { data, isLoading } = useExamTeacherList(sessionId);
 
@@ -38,6 +40,7 @@ function ExamSessionTeacherContent() {
                     <Button 
                         type="primary" 
                         icon={<PlusOutlined />} 
+                        disabled={!hydrated}
                         onClick={() => setOpenAdd(true)}
                     >
                         Thêm mới
