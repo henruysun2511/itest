@@ -79,7 +79,7 @@ export function ExamSessionCreateModal({ open, onCancel }: Props) {
                         label="Ngày thi"
                         rules={[{ required: true, message: "Vui lòng chọn ngày thi!" }]}
                     >
-                        <DatePicker className="w-full" format="DD/MM/YYYY" />
+                        <DatePicker className="w-full" format="DD/MM/YYYY HH:mm" showTime={{ format: "HH:mm" }} />
                     </Form.Item>
 
 
