@@ -27,7 +27,7 @@ export interface ExamSessionEvent {
   timestamp: string;
 }
 
-export const useExamSSE = (examSessionId?: string) => {
+export const useExamSSE = (examSessionId?: string, studentId?: string) => {
   const [latestEvent, setLatestEvent] = useState<ExamSessionEvent | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -41,10 +41,13 @@ export const useExamSSE = (examSessionId?: string) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
-    abortControllerRef.current = new AbortController();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    setLatestEvent(null);
+    setIsConnected(false);
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
-    const url = `${baseUrl}/exam-sessions/${examSessionId}/events`;
+    const url = `${baseUrl.replace(/\/$/, '')}/exam-sessions/${encodeURIComponent(examSessionId)}/${studentId ? `student-events/${encodeURIComponent(studentId)}` : 'events'}`;
 
     const connect = async () => {
       try {
@@ -56,8 +59,10 @@ export const useExamSSE = (examSessionId?: string) => {
             Authorization: `Bearer ${accessToken}`,
             Accept: 'text/event-stream',
           },
-          signal: abortControllerRef.current?.signal,
+          signal: controller.signal,
+          openWhenHidden: true,
           async onopen(response) {
+            if (controller.signal.aborted) return;
             if (response.ok && response.headers.get('content-type')?.includes('text/event-stream')) {
               setError(null);
               setIsConnected(true);
@@ -67,7 +72,7 @@ export const useExamSSE = (examSessionId?: string) => {
             }
           },
           onmessage(msg) {
-            if (msg.data) {
+            if (!controller.signal.aborted && msg.data) {
               try {
                 const eventPayload: ExamSessionEvent = JSON.parse(msg.data);
                 console.log('[SSE] Received Event:', eventPayload.type, eventPayload.data);
@@ -78,12 +83,14 @@ export const useExamSSE = (examSessionId?: string) => {
             }
           },
           onclose() {
+            if (controller.signal.aborted) return;
             setIsConnected(false);
             console.log('[SSE] Connection closed by server. Retrying...');
             // Ném lỗi để fetchEventSource biết là tự động kết nối lại
             throw new Error('Connection closed - force retry');
           },
           onerror(err) {
+            if (controller.signal.aborted) throw err;
             setIsConnected(false);
             setError(err instanceof Error ? err : new Error('SSE Error'));
             console.error('[SSE] Error:', err);
@@ -92,6 +99,7 @@ export const useExamSSE = (examSessionId?: string) => {
           }
         });
       } catch (err) {
+        if (controller.signal.aborted) return;
         setIsConnected(false);
         setError(err instanceof Error ? err : new Error('SSE Error'));
       }
@@ -100,12 +108,10 @@ export const useExamSSE = (examSessionId?: string) => {
     connect();
 
     return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
+      controller.abort();
       setIsConnected(false);
     };
-  }, [examSessionId, accessToken]);
+  }, [examSessionId, studentId, accessToken]);
 
   return { latestEvent, isConnected, error };
 };
