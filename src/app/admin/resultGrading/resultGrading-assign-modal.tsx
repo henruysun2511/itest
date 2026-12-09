@@ -29,7 +29,7 @@ export default function ResultGradingAssignModal({ open, onClose }: Props) {
   const { data: sessionsRaw, isLoading: isSessionsLoading } = useExamSessionList({ 
     page: 1, 
     limit: 20, 
-    search: debouncedSearchSession 
+    ...(debouncedSearchSession ? { examSessionCode: debouncedSearchSession } : {})
   });
 
   const teachers = Array.isArray(teachersRaw) ? teachersRaw : teachersRaw?.data || [];
