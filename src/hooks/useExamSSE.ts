@@ -59,6 +59,7 @@ export const useExamSSE = (examSessionId?: string) => {
           signal: abortControllerRef.current?.signal,
           async onopen(response) {
             if (response.ok && response.headers.get('content-type')?.includes('text/event-stream')) {
+              setError(null);
               setIsConnected(true);
               console.log('[SSE] Connected to exam session:', examSessionId);
             } else {
