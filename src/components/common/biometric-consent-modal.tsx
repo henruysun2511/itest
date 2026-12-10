@@ -16,7 +16,7 @@ export default function BiometricConsentModal({ open, purpose, onAccept, onDecli
             open={open}
             title="Thông báo xử lý dữ liệu sinh trắc học"
             okText="Đồng ý"
-            cancelText="Không đồng ý"
+            cancelText="Từ chối"
             onOk={onAccept}
             onCancel={onDecline}
             maskClosable={false}
