@@ -114,8 +114,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
             const index = newAnswers.findIndex((a) => a.questionId === questionId);
 
             if (index > -1) {
-                // Gán trực tiếp value (nếu là trắc nghiệm là "A", tự luận là {content, file_metadata})
-                newAnswers[index].answer = value;
+                newAnswers[index] = { questionId, answer: value };
             } else {
                 newAnswers.push({ questionId, answer: value });
             }
@@ -255,7 +254,13 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
 
 
     // 4. Các Logic Background: Auto-Save, Camera Capture, Giám sát
-    useExamAutoSave(examSessionId, examAttemptId, userAnswers);
+    const draftSaveStatus = useExamAutoSave(examSessionId, examAttemptId, userAnswers);
+    const draftSaveLabel = {
+        idle: '',
+        saving: 'Đang lưu...',
+        saved: 'Đã lưu',
+        error: 'Chưa lưu được, đang chờ thử lại'
+    }[draftSaveStatus];
 
     const { handleViolationDetected } = useExamSecurity(
         examAttemptId,
@@ -595,6 +600,9 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
                                         <span>Đã làm: {userAnswers.length}</span>
                                         <span>Tổng: {allQuestions.length}</span>
                                     </div>
+                                    <span role="status" data-draft-save-status={draftSaveStatus} className="block text-xs text-slate-500">
+                                        {draftSaveLabel}
+                                    </span>
                                     <Button
                                         type="primary"
                                         block
