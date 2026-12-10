@@ -152,7 +152,7 @@ export function StudentQuestion({ question, value, onChange }: any) {
       {groupInstruction && (
         <div className="mb-6 p-6 bg-[rgba(230,169,67,0.1)] border-l-4 border-[var(--color-accent)] rounded-r-2xl">
           <Tag color="orange" className="mb-3 font-bold uppercase border-none">Thông tin nhóm câu hỏi</Tag>
-          <div className="text-slate-700 leading-relaxed text-base italic mb-4" dangerouslySetInnerHTML={{ __html: groupInstruction }} />
+          <div className="text-slate-700 leading-relaxed text-base italic mb-4 whitespace-pre-wrap">{groupInstruction}</div>
           <RenderMediaList mediaList={groupMedia} />
         </div>
       )}
