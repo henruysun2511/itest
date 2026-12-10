@@ -1,5 +1,6 @@
 "use client";
 
+import BiometricConsentModal from "@/components/common/biometric-consent-modal";
 import { useExamSSE } from "@/hooks/useExamSSE";
 import { useExamSessionJoin } from "@/queries/useExamSessionQuery";
 import { useExamStore } from "@/stores/useExamStore";
@@ -24,6 +25,9 @@ export default function VerifyFacePage() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
+    const [consented, setConsented] = useState(false);
+    const [noticeOpen, setNoticeOpen] = useState(true);
+    const [cameraError, setCameraError] = useState(false);
     const [step, setStep] = useState(0);
     const [capturedFile, setCapturedFile] = useState<File | null>(null);
     const [loadingCamera, setLoadingCamera] = useState(true);
@@ -85,6 +89,8 @@ export default function VerifyFacePage() {
     };
 
     useEffect(() => {
+        if (!consented) return;
+        let cameraStream: MediaStream | undefined;
         let active = true; // Flag để tránh update state khi component đã unmount
 
         const loadFaceMesh = () => {
@@ -101,6 +107,11 @@ export default function VerifyFacePage() {
 
         const startDetection = async () => {
             try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                if (!active) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                    return;
+                }
                 await loadFaceMesh();
                 if (!active) return;
 
@@ -162,9 +173,8 @@ export default function VerifyFacePage() {
                     }
                 });
 
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
                 if (videoRef.current && active) {
-                    videoRef.current.srcObject = stream;
+                    videoRef.current.srcObject = cameraStream;
                     setLoadingCamera(false);
 
                     const detect = async () => {
@@ -176,8 +186,12 @@ export default function VerifyFacePage() {
                     detect();
                 }
             } catch (err) {
-                console.error(err);
-                message.error("Lỗi khởi tạo camera");
+                cameraStream?.getTracks().forEach(track => track.stop());
+                if (active) {
+                    setCameraError(true);
+                    setLoadingCamera(false);
+                    message.error("Lỗi khởi tạo camera");
+                }
             }
         };
 
@@ -185,6 +199,7 @@ export default function VerifyFacePage() {
 
         return () => {
             active = false;
+            cameraStream?.getTracks().forEach(track => track.stop());
             //TẮT CAMERA TUYỆT ĐỐI
             if (videoRef.current && videoRef.current.srcObject) {
                 const stream = videoRef.current.srcObject as MediaStream;
@@ -199,7 +214,7 @@ export default function VerifyFacePage() {
                 faceMeshRef.current.close();
             }
         };
-    }, [step]); // Dependency step để cập nhật logic check trong onResults
+    }, [step, consented]); // Dependency step để cập nhật logic check trong onResults
 
     const capturePhoto = () => {
         if (!videoRef.current || !canvasRef.current || hasCapturedRef.current) return;
@@ -228,7 +243,7 @@ export default function VerifyFacePage() {
 
     const setExamData = useExamStore((state) => state.setExamData);
     const handleJoinExam = () => {
-        if (!capturedFile) return message.error("Chưa có ảnh xác thực");
+        if (!consented || !capturedFile) return message.error("Chưa có ảnh xác thực hoặc chưa đồng ý xử lý dữ liệu");
         joinExam({ id: examSessionId, file: capturedFile }, {
             onSuccess: (res) => {
                 message.success("Tham gia ca thi thành công");
@@ -268,6 +283,12 @@ export default function VerifyFacePage() {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg-main)] p-4 md:p-8 font-inter">
+            <BiometricConsentModal
+                open={noticeOpen}
+                purpose="exam"
+                onAccept={() => { setNoticeOpen(false); setCameraError(false); setLoadingCamera(true); setConsented(true); }}
+                onDecline={() => { setNoticeOpen(false); setConsented(false); }}
+            />
             <Card className="w-full max-w-[800px] shadow-2xl border-none rounded-[40px] overflow-hidden bg-white" bodyStyle={{ padding: '48px' }}>
                 <div className="text-center mb-10">
                     <Title level={2} className="!text-[var(--color-navy-deep)] !mb-3 tracking-tight">Xác minh danh tính</Title>
@@ -286,7 +307,19 @@ export default function VerifyFacePage() {
                             </div>
                         </div>
                     )}
-                    {loadingCamera && (
+                    {!consented && (
+                        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-slate-950 text-white">
+                            <p>Camera chưa được mở.</p>
+                            <Button onClick={() => setNoticeOpen(true)}>Xem thông báo và bật camera</Button>
+                        </div>
+                    )}
+                    {consented && cameraError && (
+                        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-slate-950 text-white">
+                            <p>Không thể khởi tạo camera.</p>
+                            <Button onClick={() => { setConsented(false); setNoticeOpen(true); }}>Thử lại</Button>
+                        </div>
+                    )}
+                    {consented && loadingCamera && (
                         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950 text-white">
                             <Spin size="large" />
                             <p className="mt-6 text-lg font-medium text-slate-400">Đang thiết lập kết nối...</p>
@@ -294,7 +327,7 @@ export default function VerifyFacePage() {
                     )}
                     <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" style={{ transform: 'scaleX(-1)' }} />
 
-                    {!capturedFile && !loadingCamera && !isTooDark && (
+                    {consented && !cameraError && !capturedFile && !loadingCamera && !isTooDark && (
                         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
                             <div className="w-[70%] h-[80%] border-2 border-dashed border-white/40 rounded-[120px] relative">
                                 <div className="absolute -top-1 -left-1 w-12 h-12 border-t-4 border-l-4 border-[var(--color-accent)] rounded-tl-3xl"></div>
@@ -332,7 +365,7 @@ export default function VerifyFacePage() {
                     </div>
                 )}
 
-                {!capturedFile && !loadingCamera && (
+                {consented && !cameraError && !capturedFile && !loadingCamera && (
                     <div className="mt-10 flex flex-col items-center gap-4">
                         <div className="flex gap-3">
                             {[0, 1, 2].map((i) => (
