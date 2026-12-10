@@ -130,13 +130,13 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
 
     // 4. Effect đồng bộ data từ BE sau khi load xong (trường hợp F5 reload store data về chậm hơn init)
     useEffect(() => {
-        const apiAnswers = storeExamData?.cachedSubmission?.answers || [];
+        const apiAnswers = storeExamData?.cachedSubmission?.answers || myAttemptRes?.data?.cachedSubmission?.answers || [];
         if (apiAnswers.length > userAnswers.length) {
             console.log(">>> [Sync] Cập nhật đáp án từ BE (nhiều hơn local):", apiAnswers.length, "vs", userAnswers.length);
             setUserAnswers(apiAnswers);
             localStorage.setItem(`exam_progress_${examSessionId}`, JSON.stringify({ answers: apiAnswers }));
         }
-    }, [storeExamData, examSessionId, userAnswers.length]);
+    }, [storeExamData, myAttemptRes?.data?.cachedSubmission?.answers, examSessionId, userAnswers.length]);
 
 
     // 3. Logic xử lý Tab và Câu hỏi (Dựa trên cấu trúc state bạn cung cấp)
