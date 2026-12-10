@@ -1,4 +1,5 @@
 "use client";
+import BiometricConsentModal from "@/components/common/biometric-consent-modal";
 import { useChangePassword } from "@/queries/useAccountQuery";
 import { useLogoutDevices } from "@/queries/useAuthQuery";
 import { useUploadAvatarCloudinary } from "@/queries/useCloudinaryQuery";
@@ -7,8 +8,8 @@ import { handleError } from "@/shares/utils/error";
 import { getRoleBadge } from "@/shares/utils/mappingLabel";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { CameraOutlined, HistoryOutlined, LoadingOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Modal, Tabs, Typography, Upload, message } from 'antd';
-import { useState } from 'react';
+import { Avatar, Modal, Tabs, Typography, message } from 'antd';
+import { useRef, useState } from 'react';
 import { PersonalInfoTab } from '../../../components/common/personal-info-tab';
 import { SecurityTab } from '../../../components/common/security-tab';
 import { ExamResultTab } from './exam-result-tab';
@@ -17,6 +18,9 @@ const { Title } = Typography;
 
 export default function StudentProfilePage() {
     const [isEditing, setIsEditing] = useState(false);
+    const [avatarNoticeOpen, setAvatarNoticeOpen] = useState(false);
+    const avatarInputRef = useRef<HTMLInputElement>(null);
+    const avatarConsentRef = useRef(false);
 
     const roleName = useAuthStore((state) => state.user?.roleName);
     const roleInfo = getRoleBadge(roleName || '');
@@ -30,6 +34,8 @@ export default function StudentProfilePage() {
     const profile = profileRes?.data;
 
     const handleUploadAvatar = async (file: File) => {
+        if (!avatarConsentRef.current) return false;
+        avatarConsentRef.current = false;
         try {
             const res = await uploadCloudinary(file);
             const imageUrl = res.data?.data?.url;
@@ -98,6 +104,31 @@ export default function StudentProfilePage() {
 
     return (
         <div className="min-h-screen bg-[#F0F2F5]">
+            <BiometricConsentModal
+                open={avatarNoticeOpen}
+                purpose="avatar"
+                onAccept={() => {
+                    setAvatarNoticeOpen(false);
+                    avatarConsentRef.current = true;
+                    avatarInputRef.current?.click();
+                }}
+                onDecline={() => {
+                    avatarConsentRef.current = false;
+                    setAvatarNoticeOpen(false);
+                }}
+            />
+            <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={event => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = "";
+                    if (file) void handleUploadAvatar(file);
+                    else avatarConsentRef.current = false;
+                }}
+            />
             <div className="h-64 bg-[var(--color-navy-deep)]  relative">
                 <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
             </div>
@@ -115,7 +146,7 @@ export default function StudentProfilePage() {
                         </Avatar>
 
                         {/* Lớp phủ Loading / Camera */}
-                        <Upload showUploadList={false} beforeUpload={handleUploadAvatar} disabled={isUploading}>
+                        <button type="button" aria-label="Đổi ảnh" disabled={isUploading || isUpdating} onClick={() => { avatarConsentRef.current = false; setAvatarNoticeOpen(true); }}>
                             <div className={`absolute inset-0 rounded-full flex flex-col items-center justify-center transition-all cursor-pointer
             ${isUploading
                                     ? 'bg-black/20 opacity-100' // Luôn hiện khi đang upload
@@ -134,7 +165,7 @@ export default function StudentProfilePage() {
                                     </>
                                 )}
                             </div>
-                        </Upload>
+                        </button>
                     </div>
 
                     <div className="flex-1 text-center md:text-left pb-2">
