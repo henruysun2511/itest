@@ -3,7 +3,7 @@ import { ExamAttemptStatus } from "@/shares/constants/status.enum";
 import { FraudLevel } from "@/shares/constants/type.enum";
 import { ExamAttempt } from "@/shares/types/object";
 import { handleError } from "@/shares/utils/error";
-import { getStatusBadge } from "@/shares/utils/mappingLabel";
+import { FRAUD_OPTIONS, getStatusBadge } from "@/shares/utils/mappingLabel";
 import {
     AlertOutlined,
     CheckCircleOutlined,
@@ -32,7 +32,9 @@ interface StudentCardProps {
 export default function StudentCard({ student, isWarning, actions, onHandleViolation }: StudentCardProps) {
     const toast = useToast();
     const statusInfo = getStatusBadge(student.status);
-    const isVio = student.warningCount > 3 || student.fraudLevel === FraudLevel.HIGH;
+    const fraudLevelLabel = FRAUD_OPTIONS.find(option => option.value !== undefined && option.value === student.fraudLevel)?.label;
+    const fraudLevelColor = student.fraudLevel === FraudLevel.HIGH ? "error"
+        : student.fraudLevel === FraudLevel.MEDIUM ? "warning" : "gold";
 
     // Hàm xử lý chung để toast kết quả từ server
     const handleAction = (actionFn: any, payload: any, actionName: string) => {
@@ -189,6 +191,14 @@ export default function StudentCard({ student, isWarning, actions, onHandleViola
                     <Tag color="error" icon={<WarningOutlined />} className="w-full text-center m-0 py-1 rounded-lg">
                         Vi phạm: {student.warningCount} lần
                     </Tag>
+                )}
+
+                {student.warningCount > 0 && fraudLevelLabel && (
+                    <div className="mt-2 text-center">
+                        <Tag color={fraudLevelColor} className="m-0" data-testid="fraud-level">
+                            Mức độ: {fraudLevelLabel}
+                        </Tag>
+                    </div>
                 )}
 
                 {/* Nếu đã nộp bài thì thêm thông tin thời gian nộp (nếu có) */}
