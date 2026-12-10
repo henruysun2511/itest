@@ -149,12 +149,16 @@ export default function TakeExamPage({ params }: { params: Promise<{ id: string 
             const groups = part.questionGroup || part.questionGroups;
             if (groups && Array.isArray(groups)) {
                 // 1. Gom tất cả câu hỏi lại kèm groupId để nhận biết nhóm
-                const flattenedRaw = groups.flatMap((group: any) =>
+                const flattenedRaw = groups.flatMap((group: any, groupIndex: number) =>
                     (group.questions || []).map((q: any) => ({
                         ...q,
                         _groupId: group.groupId || group.groupIndex || `group-${pIdx}`,
                         _instruction: group.instruction,
-                        _media: group.mediaUrls || group.mediaPlaceholders
+                        _media: (Array.isArray(group.mediaUrls) && group.mediaUrls.length > 0)
+                            ? group.mediaUrls
+                            : (Array.isArray(group.mediaPlaceholders) && group.mediaPlaceholders.length > 0)
+                                ? group.mediaPlaceholders
+                                : groupIndex === 0 ? (part.mediaUrls || []) : []
                     }))
                 );
 

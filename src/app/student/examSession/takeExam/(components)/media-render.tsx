@@ -5,7 +5,9 @@ export const RenderMediaList = ({ mediaList }: { mediaList?: any[] }) => {
 
   return (
     <div className="flex flex-wrap gap-4 mt-3 mb-4">
-      {mediaList.map((m, idx) => (
+      {mediaList.map((item, idx) => {
+        const m = typeof item === 'string' ? { url: item, mediaType: 'image' } : item;
+        return (
         <div key={idx} className="max-w-full">
           {/* Kiểm tra cả resourceType (Cloudinary) và mediaType (Interface của bạn) */}
           {(m.resourceType === 'image' || m.mediaType === 'image') && (
@@ -24,7 +26,8 @@ export const RenderMediaList = ({ mediaList }: { mediaList?: any[] }) => {
             </div>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
