@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useApproveExam, useGetExamPdf } from "@/queries/useExamQuery";
 import { ExamStatus } from "@/shares/constants/status.enum";
 import { getExamStatusBadge } from "@/shares/utils/mappingLabel";
@@ -70,6 +71,7 @@ export default function ExamTable({ data, loading, pagination }: any) {
 
                 return (
                     <Space size="middle">
+                        <Link href={"/admin/exam/detail/" + encodeURIComponent(record.examId)}>Xem nội dung đề</Link>
                         <Button
                             type="default"
                             icon={<FilePdfOutlined />}
